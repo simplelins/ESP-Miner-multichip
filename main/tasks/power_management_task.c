@@ -23,7 +23,7 @@
 #define EPSILON 0.0001f
 #define POLL_RATE 1800
 #define MAX_TEMP 90.0
-#define THROTTLE_TEMP 75.0
+#define THROTTLE_TEMP 85.0 // tmp 75->85
 #define SAFE_TEMP 45.0
 #define THROTTLE_TEMP_RANGE (MAX_TEMP - THROTTLE_TEMP)
 

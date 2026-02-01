@@ -5,6 +5,8 @@
 #include "DS4432U.h"
 #include "INA260.h"
 #include "TPS546.h"
+#include "MP2973.h"
+#include "IS6615A.h"
 #include "adc.h"
 #include "driver/gpio.h"
 #include "vcore.h"
@@ -95,6 +97,12 @@ esp_err_t VCORE_init(GlobalState * GLOBAL_STATE)
         TPS546_CONFIG tps_config = get_tps546_config(&GLOBAL_STATE->DEVICE_CONFIG.family);
         ESP_RETURN_ON_ERROR(TPS546_init(tps_config), TAG, "TPS546 init failed!");
     }
+    if (GLOBAL_STATE->DEVICE_CONFIG.IS6615) {
+        ESP_RETURN_ON_ERROR(IS6615A_init(), TAG, "IS6615A init failed!");
+    }
+    if (GLOBAL_STATE->DEVICE_CONFIG.MP2973) {
+        ESP_RETURN_ON_ERROR(mp2973_init(), TAG, "mp2973 init failed!");
+    }
 
     if (GLOBAL_STATE->DEVICE_CONFIG.plug_sense) {
         gpio_config_t barrel_jack_conf = {
@@ -129,6 +137,14 @@ esp_err_t VCORE_set_voltage(GlobalState * GLOBAL_STATE, float core_voltage)
         uint16_t voltage_domains = GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains;
         ESP_RETURN_ON_ERROR(TPS546_set_vout(core_voltage * voltage_domains), TAG, "TPS546 set voltage failed!");
     }
+    if (GLOBAL_STATE->DEVICE_CONFIG.MP2973) {
+        uint16_t voltage_domains = GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains;
+        ESP_RETURN_ON_ERROR(mp2973_set_voltage(core_voltage * voltage_domains), TAG, "MP2973 set voltage failed!");
+    }
+    if (GLOBAL_STATE->DEVICE_CONFIG.IS6615) {
+        uint16_t voltage_domains = GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains;
+        ESP_RETURN_ON_ERROR(IS6615A_set_voltage(core_voltage * voltage_domains), TAG, "IS6615A set voltage failed!");
+    }
     if (core_voltage == 0.0f && GLOBAL_STATE->DEVICE_CONFIG.asic_enable) {
         gpio_set_level(GPIO_ASIC_ENABLE, 1);
     }
@@ -140,6 +156,13 @@ int16_t VCORE_get_voltage_mv(GlobalState * GLOBAL_STATE)
 {
     if (GLOBAL_STATE->DEVICE_CONFIG.TPS546) {
         return TPS546_get_vout() / GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains * 1000;
+    }
+    if (GLOBAL_STATE->DEVICE_CONFIG.MP2973)
+    {
+        return mp2973_get_vout_mv() / GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains;
+    }
+    if (GLOBAL_STATE->DEVICE_CONFIG.IS6615) {
+        return IS6615A_read_vout_mv() / GLOBAL_STATE->DEVICE_CONFIG.family.voltage_domains;
     }
     return ADC_get_vcore();
 }

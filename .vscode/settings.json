@@ -62,5 +62,6 @@
         "ssid"
     ],
     "idf.port": "/dev/ttyACM0",
-    "C_Cpp.intelliSenseEngine": "Tag Parser"
+    "C_Cpp.intelliSenseEngine": "Tag Parser",
+    "idf.pythonInstallPath": "/home/lww/usr/anaconda3/bin/python"
 }
