@@ -88,6 +88,78 @@ int count_asic_chips(uint16_t asic_count, uint16_t chip_id, int chip_id_response
     return chip_counter;
 }
 
+int count_asic_chips3(uint16_t asic_count, uint16_t chip_id, int chip_id_response_length)
+{
+    const int STREAM_BUF_SIZE = 4096;
+    uint8_t stream_buf[STREAM_BUF_SIZE];
+    int stream_len = 0;
+    int chip_counter = 0;
+
+    // total timeout: e.g., wait up to 2000 ms for all chips (adjust as needed)
+    int total_timeout_ms = 2000;
+    int elapsed = 0;
+    const int single_read_timeout = 200; // ms per small read
+
+    while (elapsed < total_timeout_ms && chip_counter < asic_count) {
+        // read available bytes into stream_buf (but don't overflow it)
+        if (stream_len < STREAM_BUF_SIZE) {
+            int to_read = STREAM_BUF_SIZE - stream_len;
+            int r = SERIAL_rx(stream_buf + stream_len, to_read, single_read_timeout);
+            if (r > 0) {
+                stream_len += r;
+            } else if (r < 0) {
+                ESP_LOGE(TAG, "UART error");
+                break;
+            } else {
+                // r == 0 means this small read timed out; accumulate elapsed and continue
+                elapsed += single_read_timeout;
+            }
+        } else {
+            ESP_LOGW(TAG, "stream buffer full, clearing");
+            stream_len = 0;
+        }
+
+        // parse stream_buf for preamble + full messages
+        int i = 0;
+        while (i + 1 < stream_len) {
+            // find 0xAA55 (MSB first)
+            if (stream_buf[i] == 0xAA && stream_buf[i+1] == 0x55) {
+                // check if we have full message from i to i + chip_id_response_length - 1
+                if (i + chip_id_response_length <= stream_len) {
+                    uint8_t *msg = stream_buf + i;
+                    // validate message
+                    uint16_t received_chip_id = (msg[2] << 8) | msg[3];
+                    if (received_chip_id == chip_id && crc5(msg + 2, chip_id_response_length - 2) == 0) {
+                        // good message
+                        ESP_LOGI(TAG, "Chip %d detected", chip_counter);
+                        chip_counter++;
+                        // consume bytes up to i + chip_id_response_length
+                        int remain = stream_len - (i + chip_id_response_length);
+                        memmove(stream_buf, stream_buf + i + chip_id_response_length, remain);
+                        stream_len = remain;
+                        // restart scanning at beginning
+                        i = 0;
+                        continue;
+                    } else {
+                        // malformed/other-chip message: skip this preamble and continue
+                        i += 1;
+                        continue;
+                    }
+                } else {
+                    // not enough bytes yet for a full message, wait for more
+                    break;
+                }
+            }
+            i++;
+        }
+    }
+
+    if (chip_counter != asic_count) {
+        ESP_LOGW(TAG, "%i chip(s) detected on the chain, expected %i", chip_counter, asic_count);
+    }
+
+    return chip_counter;
+}
 esp_err_t receive_work(uint8_t * buffer, int buffer_size)
 {
     int received = SERIAL_rx(buffer, buffer_size, 10000);

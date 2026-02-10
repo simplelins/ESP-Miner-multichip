@@ -46,27 +46,36 @@ bool should_shutdown() {
 
 void solar_power_monitor_task(void *pvParameters) {
     // GlobalState *GLOBAL_STATE = (GlobalState *)pvParameters;
-
+    uint8_t test_data[] = {0x55, 0xAA, 0xFF, 0x00};
+    uint8_t rand_data = rand() % 256, cnt = 0;
     while (1) {
         // Check power level every 60 seconds
-        vTaskDelay(60000 / portTICK_PERIOD_MS);
-
-        uint8_t buf[100];
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        cnt++;
+        if (cnt > 2) {
+            rand_data = (rand_data + 1) % 256;        
+            RS485_send(&rand_data, 1, false);
+            cnt = 0;
+        }        
+        // RS485_send((uint8_t *)"RS485 test send!!!!!", 20, false);
+        // RS485_send(test_data, sizeof(test_data), false);
+        ESP_LOGI(TAG, "Checking solar power levels...");
+        uint8_t buf[100] = {0};
         int len = RS485_rx(buf, 100, 1000);
-        if (len > 0) {
-            ESP_LOGI(TAG, "Solar power check: received %d bytes", len);
+        // if (len > 0) {
+            // ESP_LOGI(TAG, "Solar power check: received %d bytes", len);
             // TODO: Parse power level, check if sufficient
             // For now, assume sufficient
-            RS485_send(buf, len, false);
-            RS485_send((uint8_t *)"POWER_OK", 8, false);
-        } else {
-            ESP_LOGE(TAG, "Solar power insufficient, shutting down");
+            // RS485_send(buf, len, false);
+            // RS485_send((uint8_t *)"POWER_OK", 8, false);
+        // } else {
+        //     ESP_LOGE(TAG, "Solar power insufficient, shutting down");
             // Shutdown
             // if (GLOBAL_STATE->DEVICE_CONFIG.TPS546) {
             //     TPS546_set_vout(0);
             // }
             // Other shutdown logic if needed
             // esp_restart();  // Or proper shutdown
-        }
+        // }
     }
 }

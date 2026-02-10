@@ -84,7 +84,7 @@ typedef struct {
 static const uint16_t BM1397_FREQUENCY_OPTIONS[] = {400, 425, 450, 475, 485, 500, 525, 550, 575, 600, 0};
 static const uint16_t BM1366_FREQUENCY_OPTIONS[] = {400, 425, 450, 475, 485, 500, 525, 550, 575,      0};
 static const uint16_t BM1368_FREQUENCY_OPTIONS[] = {400, 425, 450, 475, 485, 490, 500, 525, 550, 575, 0};
-static const uint16_t BM1370_FREQUENCY_OPTIONS[] = {400, 490, 525, 550, 600, 625,                     0};
+static const uint16_t BM1370_FREQUENCY_OPTIONS[] = {400, 490, 525, 550, 575, 600, 625,                     0};
 
 static const uint16_t BM1397_VOLTAGE_OPTIONS[] = {1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500, 0};
 static const uint16_t BM1366_VOLTAGE_OPTIONS[] = {1100, 1150, 1200, 1250, 1300,                         0};
@@ -147,7 +147,8 @@ static const DeviceConfig default_configs[] = {
     { .board_version = "701",  .family = FAMILY_SUPRA_HEX,   .EMC2302 = true, .TMP1075 = true,                                            .temp_offset = 10,  .TPS546 = true,                                                           .power_consumption_target = 90, },
     { .board_version = "702",  .family = FAMILY_SUPRA_HEX,   .EMC2302 = true, .TMP1075 = true,                                            .temp_offset = 10,  .TPS546 = true,                                                           .power_consumption_target = 90, },
     { .board_version = "801",  .family = FAMILY_GAMMA_TURBO, .EMC2103 = true,                                                             .temp_offset = 0,   .TPS546 = true,                                                           .power_consumption_target = 36, },
-    { .board_version = "901",  .family = FAMILY_GAMMA_OCTO,  .EMC2101 = true,                                                             .temp_offset = 10,  .MP2973 = true,                                                           .power_consumption_target = 180, },
+    { .board_version = "901",  .family = FAMILY_GAMMA_OCTO,  .EMC2101 = true, .emc_ideality_factor = 0x24, .emc_beta_compensation = 0x00,                     .MP2973 = true,                                                           .power_consumption_target = 180, },
+    // { .board_version = "901",  .family = FAMILY_GAMMA_OCTO,  .EMC2101 = true, .emc_internal_temp = true,                                  .temp_offset = 26,  .MP2973 = true,                                                           .power_consumption_target = 180, },
 };
 
 esp_err_t device_config_init(void * pvParameters);

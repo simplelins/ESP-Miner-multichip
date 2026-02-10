@@ -4,7 +4,37 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "esp_err.h"
+#include "driver/gpio.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/queue.h"
 
+// 模拟串口句柄
+typedef void* soft_uart_handle_t;
+
+// 初始化模拟串口
+soft_uart_handle_t soft_uart_init();
+
+// 发送单个字节
+void soft_uart_write_byte(soft_uart_handle_t handle, uint8_t data);
+
+// 发送字符串
+void soft_uart_write_string(soft_uart_handle_t handle, const char* str);
+
+// 发送数据缓冲
+void soft_uart_write_buffer(soft_uart_handle_t handle, const uint8_t* buffer, size_t len);
+
+// 检查是否有数据可读
+bool soft_uart_available(soft_uart_handle_t handle);
+
+// 读取单个字节（非阻塞）
+int soft_uart_read_byte(soft_uart_handle_t handle);
+
+// 读取多个字节
+size_t soft_uart_read_bytes(soft_uart_handle_t handle, uint8_t* buffer, size_t len, TickType_t timeout);
+
+// 释放模拟串口资源
+void soft_uart_deinit(soft_uart_handle_t handle);
 
 
 esp_err_t RS485_init(void);

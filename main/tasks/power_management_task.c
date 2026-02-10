@@ -97,12 +97,13 @@ void POWER_MANAGEMENT_task(void * pvParameters)
     pid_set_output_limits(&pid, min_fan_pct, 100);
     pid_set_mode(&pid, AUTOMATIC);        // This calls pid_initialize() internally
 
+    // power_management->fan_perc = 100;
+    // Thermal_set_fan_percent(&GLOBAL_STATE->DEVICE_CONFIG, 1);
     vTaskDelay(500 / portTICK_PERIOD_MS);
     uint16_t last_core_voltage = 0.0;
 
     uint16_t last_known_asic_voltage = 0;
     float last_known_asic_frequency = 0.0;
-
     while (1) {
 
         // Refresh PID setpoint from NVS in case it was changed via API

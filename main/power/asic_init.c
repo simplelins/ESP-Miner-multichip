@@ -5,6 +5,7 @@
 #include "asic.h"
 #include "serial.h"
 #include "asic_reset.h"
+#include "solar_power_monitor_task.h"
 
 static const char *TAG = "asic_init";
 
@@ -34,6 +35,11 @@ uint8_t asic_initialize(GlobalState *GLOBAL_STATE, asic_init_mode_t mode, uint32
         // Fresh boot - full UART initialization
         ESP_LOGI(TAG, "Performing full UART initialization");
         SERIAL_init();
+        // initialize power source
+        if (init_solar_power_monitor()!=ESP_OK)
+        {
+            ESP_LOGW(TAG, "Solar power monitor initialization failed");
+        }
     } else {
         // Live recovery - ASIC was reset, UART needs baud reset to 115200
         // This preserves the running system and avoids reboot

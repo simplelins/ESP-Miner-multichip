@@ -26,8 +26,8 @@
 #define VOUT_COMMAND_LSB          1.953f  // Vin per LSB (1.953mV/LSB)
 #define VOUT_LSB                  3.906f  // Vout per LSB (3.906mV/LSB)
 #define VIN_READ_LSB              31.25f  // Vin per LSB (31.25mV/LSB)
-#define BITAXE_VMAX               5.3f    // Max supported voltage
-#define BITAXE_VMIN               0.06f    // Min supported voltage
+#define BITAXE_VMAX               1.3f    // Max supported voltage
+#define BITAXE_VMIN               0.00f    // Min supported voltage
 static const char *TAG = "IS6615A";
 
 static i2c_master_dev_handle_t IS6615A_dev_handle;
@@ -115,14 +115,13 @@ float IS6615A_read_vout_mv()
     }
     uint16_t code = (uint16_t)(data[1] << 8 | (data[0]));
     float volts = ((float)code) * VOUT_LSB / 2 ; // convert to millivolts
-    ESP_LOGI(TAG, "IS6615A VOUT (raw)=0x%04X volts=%.6f mV", code, volts);
-
-    {
-        i2c_bitaxe_register_read(IS6615A_dev_handle, 0x29, data, 2);
-        uint16_t scale = (uint16_t)(data[1] << 8 | (data[0]));    
-        scale = scale & 0x07FF; // mask to 11-bit mantissa    
-        ESP_LOGI(TAG, "IS6615A VOUT scale (raw)=0x%04X ", scale);
-    }
+    // ESP_LOGI(TAG, "IS6615A VOUT (raw)=0x%04X volts=%.6f mV", code, volts);
+    // {
+    //     i2c_bitaxe_register_read(IS6615A_dev_handle, 0x29, data, 2);
+    //     uint16_t scale = (uint16_t)(data[1] << 8 | (data[0]));    
+    //     scale = scale & 0x07FF; // mask to 11-bit mantissa    
+    //     ESP_LOGI(TAG, "IS6615A VOUT scale (raw)=0x%04X ", scale);
+    // }
     return volts; 
 }
 

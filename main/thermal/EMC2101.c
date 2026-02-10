@@ -111,6 +111,19 @@ uint16_t EMC2101_get_fan_speed(void)
     return RPM;
 }
 
+void EMC2101_get_internal_status(void)
+{
+    uint8_t temp = 0;
+    esp_err_t err;
+    
+    err = i2c_bitaxe_register_read(emc2101_dev_handle, EMC2101_INTERNAL_STATUS, &temp, 1);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to read internal status: %s", esp_err_to_name(err));
+        return ;
+    }
+    ESP_LOGI(TAG, "Internal Status = %04X", temp);
+}
+
 float EMC2101_get_external_temp(void)
 {
     uint8_t temp_msb = 0, temp_lsb = 0;
@@ -140,14 +153,18 @@ float EMC2101_get_external_temp(void)
     if (signed_reading & 0x0400) {
         signed_reading |= 0xF800;  // Set upper bits to extend the sign
     }
-
+    ESP_LOGE(TAG, "EMC2101 External Temp Raw Value:%04X, Reading: %04X, Signed: %d", (temp_msb << 8) | temp_lsb, reading, signed_reading);
     if (signed_reading == EMC2101_TEMP_FAULT_OPEN_CIRCUIT) {
         ESP_LOGE(TAG, "EMC2101 TEMP_FAULT_OPEN_CIRCUIT: %04X", signed_reading);
     }
     if (signed_reading == EMC2101_TEMP_FAULT_SHORT) {
         ESP_LOGE(TAG, "EMC2101 TEMP_FAULT_SHORT: %04X", signed_reading);
     }
-
+    if (temp_msb == 0x7F)
+    {
+        EMC2101_get_internal_status();
+    }
+    
     // Convert the signed reading to temperature in Celsius
     float result = (float)signed_reading / 8.0;
 
@@ -166,3 +183,5 @@ float EMC2101_get_internal_temp(void)
     }
     return (float) temp + temp_offset;
 }
+
+

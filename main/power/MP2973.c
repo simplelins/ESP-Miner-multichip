@@ -44,8 +44,8 @@ static i2c_master_dev_handle_t mp2973_i2c_handle;
 #define VID_STEP                  5.0f    // VID_STEP is either 5mV or 10mV, 
 #define VOUT_LSB                  (1000.0/32.0f)  // Vout per LSB (3.906mV/LSB)
 #define VIN_READ_LSB              31.25f  // Vin per LSB (31.25mV/LSB)
-#define BITAXE_VMAX               5.3f    // Max supported voltage
-#define BITAXE_VMIN               0.06f    // Min supported voltage
+#define BITAXE_VMAX               1.3f    // Max supported voltage
+#define BITAXE_VMIN               0.0f    // Min supported voltage
 
 
 esp_err_t mp2973_set_voltage(float v)
@@ -151,11 +151,12 @@ float mp2973_read_temperature()
     
     uint16_t page0_code = (uint16_t)(page0_data[1] << 8 | (page0_data[0]));
     uint16_t page1_code = (uint16_t)(page1_data[1] << 8 | (page1_data[0]));
-    uint16_t max_code = page0_code > page1_code ? page0_code : page1_code;
+    
+    page0_code = page0_code & 0x00FF;
+    page1_code = page1_code & 0x00FF;
+    float temp = page0_code*1.0f > page1_code*1.0f ? page0_code*1.0f : page1_code*1.0f;
     // Datasheet: READ_TEMPERATURE is LINEAR11 with 1 degC/LSB typical scaling.
-    int16_t mant = max_code & 0x00FF; // bits 10:0
 
-    float temp = (float)mant * 1.0f; // 1 degC/LSB
     return temp;
 }
 
